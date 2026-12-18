@@ -64,6 +64,9 @@ export default function SignInPage() {
           Sign up
         </Link>
       </p>
+      <p className="mt-4 rounded-lg border border-zinc-800 p-3 text-sm text-zinc-400">
+  Demo account: demo@bibekadhikari.dev / 12345678
+</p>
     </main>
   );
 }
