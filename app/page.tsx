@@ -1,7 +1,13 @@
 import { Suspense } from "react";
-import {sql} from "@/app/lib/db";
+import {sql} from "@/lib/db";
 import AddApplicationForm from "./AddApplicationForm";
 import ApplicationControls from "./ApplicationControls";
+import { auth } from "@/lib/auth";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import SignOutButton from "./SignOutButton";
+
+
 
 type Application = {
   id: number;
@@ -15,9 +21,13 @@ type Application = {
 };
 
 async function Applications() {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) redirect("/sign-in");
+  const userId = session.user.id;
   const applications = (await sql`
-    SELECT * FROM applications ORDER BY applied_at DESC, id DESC
-  `) as Application[];
+  SELECT * FROM applications WHERE user_id = ${userId}
+  ORDER BY applied_at DESC, id DESC
+`) as Application[];
 
   const counts = applications.reduce<Record<string, number>>((acc, app) => {
     acc[app.status] = (acc[app.status] ?? 0) + 1;
@@ -74,7 +84,10 @@ async function Applications() {
 export default function Home() {
   return (
     <main className="mx-auto min-h-screen max-w-5xl p-8">
-      <h1 className="text-4xl font-bold">Job Tracker</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="text-4xl font-bold">Job Tracker</h1>
+        <SignOutButton />
+      </div>
       <p className="mt-2 text-zinc-400">
         Every application, status, and salary range in one place.
       </p>
